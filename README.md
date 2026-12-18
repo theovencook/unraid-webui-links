@@ -9,7 +9,9 @@ It works on the Docker page, including FolderView3 folders that use the standard
 ## How it works
 
 - `include/links.php` reads Nginx Proxy Manager's proxy host files (`data/nginx/proxy_host/*.conf`) and builds
-  a map from forward address (`192.168.1.10:8081`) to domain. It never writes to them.
+  a map from forward address (`192.0.2.10:8081`) to domain. It never writes to them. Proxy hosts that forward
+  to a container name or Docker network IP are matched to that container through the Docker API
+  (running containers, read only).
 - `WebUILinks.page` is a `Buttons` page, so Unraid loads it on every page. It writes that map into the page.
 - `js/webui-links.js` wraps Unraid's `addDockerContainerContext`. When a container's WebUI address matches a
   proxy host, the WebUI entry opens the domain and the direct entry is added after it. The path is kept, and host
@@ -17,8 +19,9 @@ It works on the Docker page, including FolderView3 folders that use the standard
 - Containers aren't touched: no template edits, no restarts. Uninstalling gives you the stock menu back.
 - If a future Unraid release changes the menu code, the wrapper stops matching and the stock menu shows.
 
-New proxy hosts show up on the next page load. A container only matches when its proxy host forwards to the same
-IP and port its WebUI uses.
+New proxy hosts show up on the next page load. A container matches when its proxy host forwards to the same IP and
+port its WebUI uses, or to the container's name or Docker network IP and the container port behind its
+WebUI port (for example `immich:2283` for a WebUI on host port 8080 mapped to 2283).
 
 ## Settings
 

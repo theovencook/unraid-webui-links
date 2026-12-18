@@ -6,12 +6,14 @@
   'use strict';
 
   // Returns {proxied, direct, address} for a resolved WebUI URL, or null when no proxy host matches.
-  function proxiedLinks(webui, map) {
+  // A proxy host matches by the WebUI's IP:port, or by container name and port when it forwards to the
+  // container's name or Docker network IP ("container:name:port", written by include/links.php).
+  function proxiedLinks(webui, map, container) {
     var url;
     try { url = new URL(webui); } catch (e) { return null; }
     var port = url.port || (url.protocol === 'https:' ? '443' : '80');
     var address = url.hostname.toLowerCase() + ':' + port;
-    var target = map && map[address];
+    var target = map && (map[address] || (container && map['container:' + String(container).toLowerCase() + ':' + port]));
     if (!target) return null;
 
     var base = new URL(target);
@@ -50,7 +52,7 @@
     if (!cfg || typeof original !== 'function' || original.webuiLinks || !root.context) return false;
 
     var wrapped = function (container, image, template, started, paused, update, autostart, webui) {
-      var links = proxiedLinks(webui, cfg.map);
+      var links = proxiedLinks(webui, cfg.map, container);
       if (!links) return original.apply(this, arguments);
       var attach = root.context.attach;
       root.context.attach = function (selector, opts) {

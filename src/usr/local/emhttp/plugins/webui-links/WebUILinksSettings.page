@@ -51,7 +51,7 @@ _(Direct entry label)_:
 <thead><tr><th>_(Direct address)_</th><th>_(WebUI opens)_</th></tr></thead>
 <tbody>
 <?foreach ($webuiLinksMap as $address => $url):?>
-<tr><td><?=htmlspecialchars($address)?></td><td><?=htmlspecialchars($url)?></td></tr>
+<tr><td><?=htmlspecialchars(preg_replace('/^container:(.*)$/', '$1 '._('(container)'), $address))?></td><td><?=htmlspecialchars($url)?></td></tr>
 <?endforeach;?>
 </tbody>
 </table>

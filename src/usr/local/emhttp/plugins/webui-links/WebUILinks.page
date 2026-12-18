@@ -9,7 +9,9 @@ $webuiLinksPlugin = 'webui-links';
 require_once "$docroot/plugins/$webuiLinksPlugin/include/links.php";
 $webuiLinksCfg = webui_links_cfg();
 if (($webuiLinksCfg['ENABLED'] ?? 'yes') === 'yes'):
-  $webuiLinksMap = webui_links_map($webuiLinksCfg['NPM_CONF_DIR'] ?? '');
+  // The Docker API is asked only on the pages that build container menus, so other pages never wait on it.
+  $webuiLinksMenuPage = in_array($task ?? '', ['Docker', 'Dashboard'], true);
+  $webuiLinksMap = webui_links_map($webuiLinksCfg['NPM_CONF_DIR'] ?? '', $webuiLinksMenuPage ? null : []);
 ?>
 <script>
 var webuiLinks = {
