@@ -36,6 +36,7 @@
 <!-- Remove packages from older versions -->
 <FILE Run="/bin/bash">
 <INLINE>
+mkdir -p &plgPATH;
 find &plgPATH; -maxdepth 1 -name '&name;-*.txz' ! -name '&plgNAME;.txz' -delete 2>/dev/null
 </INLINE>
 </FILE>
